@@ -3,32 +3,32 @@ import pandas as pd
 import pickle
 import numpy as np
 
-# Page config
+
 st.set_page_config(
     page_title="Movie Recommendation System",
     page_icon="🎬",
     layout="wide"
 )
 
-# Load saved files
+
 with open('movie_similarity.pkl', 'rb') as f:
     movie_similarity = pickle.load(f)
 
 movie_titles = pd.read_csv('movie_titles.csv')
 
-# Sidebar
-st.sidebar.title("About")
+
+st.sidebar.title("About This Project")
 
 st.sidebar.info(
     """
     This Movie Recommendation System uses:
 
-    - Item-Based Collaborative Filtering
-    - Cosine Similarity
-    - Sparse Matrix Optimization
+    • Item-Based Collaborative Filtering  
+    • Cosine Similarity  
+    • Sparse Matrix Optimization  
 
     Dataset:
-    MovieLens 10M Dataset
+    MovieLens Dataset
     """
 )
 
@@ -39,7 +39,7 @@ st.sidebar.write("🎥 Movies: 10,677")
 st.sidebar.write("👤 Users: 69,878")
 st.sidebar.write("⭐ Ratings: 10 Million+")
 
-# Main title
+
 st.title("🎬 Movie Recommendation System")
 
 st.markdown(
@@ -48,13 +48,15 @@ st.markdown(
     """
 )
 
-# Movie selection
+st.markdown("---")
+
+
 selected_movie = st.selectbox(
-    "Select a movie",
+    "Search or Select a Movie",
     movie_titles['title'].values
 )
 
-# Recommendation function
+
 def recommend_similar_movies(movie_name, n_recommendations=10):
 
     movie_id = movie_titles[
@@ -63,22 +65,31 @@ def recommend_similar_movies(movie_name, n_recommendations=10):
 
     similarity_scores = movie_similarity[movie_id].toarray().flatten()
 
-    similar_movie_indices = np.argsort(similarity_scores)[::-1][1:n_recommendations+1]
+    similar_movie_indices = np.argsort(similarity_scores)[::-1][1:n_recommendations + 1]
 
     recommendations = movie_titles[
         movie_titles['movie_id'].isin(similar_movie_indices)
-    ]
+    ].copy()
+
+    recommendations['similarity_score'] = recommendations['movie_id'].apply(
+        lambda x: similarity_scores[x]
+    )
+
+    recommendations = recommendations.sort_values(
+        by='similarity_score',
+        ascending=False
+    )
 
     return recommendations
 
-# Recommend button
-if st.button("Recommend"):
+
+if st.button("Recommend Movies"):
 
     with st.spinner("Generating recommendations..."):
 
         recommendations = recommend_similar_movies(selected_movie)
 
-        st.subheader("Recommended Movies")
+        st.markdown("## Recommended Movies")
 
         cols = st.columns(2)
 
@@ -86,8 +97,21 @@ if st.button("Recommend"):
 
             with cols[idx % 2]:
 
-              with st.container(border=True):
+                with st.container(border=True):
 
-                  st.markdown(f"### 🎬 {row['title']}")
+                    st.markdown(f"### 🎬 {row['title']}")
 
-                  st.write("Recommended based on similarity patterns.")
+                    st.write(
+                        f"Similarity Score: **{row['similarity_score']:.3f}**"
+                    )
+
+                    st.caption(
+                        "Recommended based on user rating similarity patterns."
+                    )
+
+
+st.markdown("---")
+
+st.caption(
+    "Built using Collaborative Filtering, Cosine Similarity, Sparse Matrices, and Streamlit."
+)
