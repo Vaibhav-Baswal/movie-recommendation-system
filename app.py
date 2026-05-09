@@ -101,10 +101,6 @@ if st.button("Recommend Movies"):
 
                     st.markdown(f"### 🎬 {row['title']}")
 
-                    st.write(
-                        f"Similarity Score: **{row['similarity_score']:.3f}**"
-                    )
-
                     st.caption(
                         "Recommended based on user rating similarity patterns."
                     )
